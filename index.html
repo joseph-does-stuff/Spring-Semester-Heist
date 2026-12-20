@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Spring Semester Heist</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f14; --panel:#151922; --panel2:#1b2030; --line:#2a3145;
+  --ink:#e9e6dc; --muted:#9aa0b0; --gold:#d8b25a; --gold2:#f0d48a;
+  --red:#e0574f; --green:#5fc48a; --blue:#6fa8ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.5}
+body{min-height:100vh;background:
+  radial-gradient(1200px 600px at 50% -200px, #1d2335 0%, transparent 70%),
+  repeating-linear-gradient(0deg, transparent 0 39px, rgba(255,255,255,.018) 39px 40px),
+  repeating-linear-gradient(90deg, transparent 0 39px, rgba(255,255,255,.018) 39px 40px), var(--bg)}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+h1,h2,h3,.type{font-family:"Special Elite",ui-monospace,monospace;font-weight:400;letter-spacing:.02em}
+h1{font-size:2.1rem;margin:.2em 0;color:var(--gold2)}
+h2{font-size:1.5rem;margin:.3em 0;color:var(--gold2)}
+h3{font-size:1.15rem;margin:.6em 0 .3em}
+p{margin:.5em 0}
+.muted{color:var(--muted)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.card{background:linear-gradient(180deg,var(--panel),#121620);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.file{position:relative;background:#e8dfc8;color:#2a2418;border-radius:6px;padding:20px 18px 16px;margin:14px 0;box-shadow:0 8px 24px rgba(0,0,0,.45);font-family:"Special Elite",monospace}
+.file:before{content:"CASE FILE";position:absolute;top:-11px;left:16px;background:#c9b88f;color:#3a3020;font-size:.72rem;padding:2px 10px;border-radius:4px 4px 0 0;letter-spacing:.15em}
+.file .stamp{position:absolute;right:14px;top:10px;border:2px solid #a3352d;color:#a3352d;padding:1px 8px;font-size:.75rem;transform:rotate(6deg);letter-spacing:.12em;opacity:.85}
+.file ul{list-style:none;padding:0;margin:10px 0 0}
+.file li{padding:7px 0 7px 30px;position:relative;border-top:1px dashed rgba(60,50,30,.25)}
+.file li:before{content:"▢";position:absolute;left:6px;top:6px}
+.file .redacted{background:#2a2418;color:#2a2418;border-radius:2px;padding:0 4px;user-select:none}
+.file .partner{margin-top:10px;font-size:.88rem;color:#6a5c40}
+.btn{appearance:none;border:1px solid var(--gold);background:linear-gradient(180deg,#e6c46f,#c79d43);color:#1a1408;font-weight:700;font-size:1rem;border-radius:10px;padding:12px 18px;cursor:pointer;font-family:Inter,sans-serif}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--gold2)}
+.btn.small{padding:7px 12px;font-size:.88rem}
+.btn.red{background:linear-gradient(180deg,#e86d64,#c2443c);border-color:#e0574f;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=url],input[type=number],textarea,select{width:100%;background:#0f131c;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:10px 12px;font-size:1rem;font-family:Inter,sans-serif}
+input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0}
+textarea{min-height:64px;resize:vertical}
+.money{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.money label{margin-top:6px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:9px;margin:6px 0;background:#10141d;cursor:pointer}
+.check input{margin-top:4px;width:18px;height:18px;accent-color:var(--gold)}
+.hud{position:sticky;top:0;z-index:20;background:rgba(13,15,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hud .in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.clock{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.45rem;color:var(--green);min-width:96px}
+.clock.warn{color:var(--gold2)} .clock.danger{color:var(--red);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.45}}
+.role{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.role b{color:var(--gold2)}
+.locks{display:flex;gap:6px;margin-left:auto}
+.pip{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);display:grid;place-items:center;font-size:.75rem;color:var(--muted);background:#10141d}
+.pip.done{background:var(--gold);color:#1a1408;border-color:var(--gold)}
+.pip.cur{border-color:var(--gold2);color:var(--gold2);box-shadow:0 0 0 2px rgba(216,178,90,.25)}
+.codebox{font-family:"JetBrains Mono",monospace;font-size:2.2rem;letter-spacing:.35em;text-align:center;padding:14px;border:2px dashed var(--gold);border-radius:12px;color:var(--gold2);background:#10141d}
+.codein{font-family:"JetBrains Mono",monospace;font-size:1.6rem;letter-spacing:.3em;text-align:center;text-transform:uppercase}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--muted)}
+.tag.gold{border-color:var(--gold);color:var(--gold2)}
+.err{color:var(--red);font-size:.9rem;min-height:1.2em}
+.ok{color:var(--green)}
+.hint{border-left:3px solid var(--blue);padding:8px 12px;background:#121a2a;border-radius:0 8px 8px 0;margin:8px 0}
+.loot{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:#10141d}
+.loot .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.loot .cost{font-family:"JetBrains Mono",monospace;color:var(--gold2)}
+.dial{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.dial input{width:48px;height:62px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:1.8rem;padding:0;border-radius:10px}
+.center{text-align:center}
+.big{font-size:1.15rem}
+.overlay{position:fixed;inset:0;background:rgba(5,6,10,.86);display:grid;place-items:center;z-index:50;padding:20px}
+.overlay .card{max-width:520px;width:100%}
+.unlock{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.spin{display:inline-block;animation:sp 1.2s ease-in-out}
+@keyframes sp{to{transform:rotate(360deg)}}
+a{color:var(--gold2)}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.fragment{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gold);border-radius:10px;padding:6px 12px;font-family:"JetBrains Mono",monospace}
+.fraglist{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
+.fraglist div{border:1px solid var(--line);border-radius:8px;text-align:center;padding:6px 0;font-family:"JetBrains Mono",monospace}
+.fraglist small{display:block;color:var(--muted);font-size:.7rem}
+@media (max-width:520px){h1{font-size:1.7rem}.money{grid-template-columns:1fr 1fr 1fr}.locks{display:none}.codebox{font-size:1.7rem}}
+</style>
+</head>
+<body>
+<div id="hud" class="hud" style="display:none"><div class="in">
+  <div class="clock" id="clock">150:00</div>
+  <div><div class="role">Crew role: <b id="roleName"></b></div><div class="role" id="paused" style="display:none;color:var(--gold2)">Clock paused</div></div>
+  <div class="locks" id="pips"></div>
+  <button class="btn small ghost" id="pauseBtn" title="Pause or resume the clock">Pause</button>
+</div></div>
+<div class="wrap" id="app"></div>
+
+<script>
+const DATA = JSON.parse(decodeURIComponent(escape(atob("eyJjbG9ja01pbnV0ZXMiOiAxNTAsICJoaW50UGVuYWx0eVNlY29uZHMiOiAxODAsICJsb2NrcyI6IFt7ImlkIjogMSwgIm5hbWUiOiAiVGhlIEZyb250IERvb3IiLCAidGFnIjogIldhbGthYmxlIiwgImJ1ZGdldCI6IDMwLCAic3BsaXQiOiBmYWxzZSwgImZsYXZvciI6ICJFdmVyeSBqb2Igc3RhcnRzIG9uIGZvb3QuIENhc2UgdGhlIG5laWdoYm9yaG9vZCB3aXRob3V0IGEgZ2V0YXdheSBjYXIuIiwgInNoYXJlZCI6IFsiSXQncyBhIGZvb2QgZGF0ZSIsICJDYXItZnJlZTogeW91IHdhbGsgdGhlcmUgZnJvbSBjYW1wdXMsIG5vIGRyaXZpbmcgYXQgYW55IHBvaW50IiwgIiQzMCBvciBsZXNzIGZvciB0aGUgdHdvIG9mIHlvdSIsICJJdCBlbmRzIHdpdGggc29tZXRoaW5nIHN3ZWV0Il0sICJpbnNpZGUiOiBbXSwgInNhZmUiOiBbXSwgImhpbnRzIjogWyJUaGUgRHJhZyBhbmQgV2VzdCBDYW1wdXMgYXJlIHlvdXIgaHVudGluZyBncm91bmQuIEEgc2F2b3J5IHNwb3QgcGx1cyBhIGRlc3NlcnQgc3RvcCBhIGJsb2NrIGF3YXkgY291bnRzIGFzIG9uZSBkYXRlLiIsICJTcGxpdCB0aGUgYnVkZ2V0IG9uIHB1cnBvc2U6IGFib3V0ICQyMCBvbiB0aGUgbWVhbCBhbmQgJDEwIG9uIGRlc3NlcnQga2VlcHMgeW91IHNhZmUuIl0sICJjb2RlcyI6IHsiaW5zaWRlIjogIkQ3SzIiLCAic2FmZSI6ICJXNE45In0sICJmcmFnIjogeyJpbnNpZGUiOiAzLCAic2FmZSI6IDh9fSwgeyJpZCI6IDIsICJuYW1lIjogIlRoZSBBcmNoaXZlIiwgInRhZyI6ICJSYWlueS1kYXkgLyBJbmRvb3JzIiwgImJ1ZGdldCI6IDM1LCAic3BsaXQiOiB0cnVlLCAiZmxhdm9yIjogIlRoZSByZWNvcmRzIHJvb20uIENsaW1hdGUtY29udHJvbGxlZCwgbm8gd2luZG93cywgYW5kIGZ1bGwgb2YgdGhpbmdzIHdvcnRoIHN0ZWFsaW5nIGEgbG9vayBhdC4iLCAic2hhcmVkIjogW10sICJpbnNpZGUiOiBbIldvcmtzIG9uIGEgcmFpbnkgZGF5OiB0aGUgd2hvbGUgZGF0ZSBpcyBpbmRvb3JzIiwgIiQzNSBvciBsZXNzIGZvciB0aGUgdHdvIG9mIHlvdSwgcGFya2luZyBpbmNsdWRlZCJdLCAic2FmZSI6IFsiWW91IGxlYXJuIHNvbWV0aGluZyBvciBzZWUgc29tZXRoaW5nIG9uZS1vZi1hLWtpbmQiLCAiQXQgbGVhc3Qgb25lIG9mIHlvdSBoYXMgbmV2ZXIgYmVlbiB0aGVyZSJdLCAiaGludHMiOiBbIlNvbWUgb2YgQXVzdGluJ3MgYmVzdCBtdXNldW1zIGNvc3QgJDAsIGFuZCBhIGZldyBhcmUgZnJlZSBvbiBjZXJ0YWluIGRheXMgb3Igd2l0aCBhIFVUIElELiIsICJQYXJraW5nIHRyaWNrOiBzb21lIG11c2V1bSBnYXJhZ2VzIG5lYXIgdGhlIENhcGl0b2wgYXJlIGZyZWUgYWZ0ZXIgNSBwLm0uLCBhbmQgQXVzdGluJ3MgbWV0ZXJlZCBzdHJlZXQgcGFya2luZyBpcyBmcmVlIG9uIFN1bmRheXMuIl0sICJjb2RlcyI6IHsiaW5zaWRlIjogIlIyQzgiLCAic2FmZSI6ICJNNlYzIn0sICJmcmFnIjogeyJpbnNpZGUiOiA2LCAic2FmZSI6IDl9fSwgeyJpZCI6IDMsICJuYW1lIjogIlRoZSBXYXRlcmxpbmUiLCAidGFnIjogIk91dGRvb3JzIC8gRHJpdmluZyIsICJidWRnZXQiOiA1MCwgInNwbGl0IjogdHJ1ZSwgImZsYXZvciI6ICJUaGUgdmF1bHQncyBjb29saW5nIHN5c3RlbSBydW5zIGFsb25nIHRoZSByaXZlci4gWW91J2xsIGhhdmUgdG8gZ2V0IGNsb3NlIHRvIHRoZSB3YXRlci4iLCAic2hhcmVkIjogW10sICJpbnNpZGUiOiBbIk91dGRvb3JzLCBvbiBvciByaWdodCBuZXh0IHRvIHRoZSB3YXRlciIsICJObyBmaXNoaW5nLCBhbmQgbm8gc2VhZm9vZCBpZiBmb29kIGlzIGludm9sdmVkIl0sICJzYWZlIjogWyIkNTAgb3IgbGVzcyBmb3IgdGhlIHR3byBvZiB5b3UsIHBhcmtpbmcgaW5jbHVkZWQiLCAiU29tZXdoZXJlIHlvdSdkIHdhbnQgYSBwaG90byBvZiB0aGUgdHdvIG9mIHlvdSJdLCAiaGludHMiOiBbIlRhbmRlbSBrYXlhayByZW50YWxzIG9uIExhZHkgQmlyZCBMYWtlIHJ1biByb3VnaGx5ICQ0MCB0byAkNTAgZm9yIHR3byBob3VycywgYW5kIHNvbWUgcmVudGFsIHNwb3RzIGhhdmUgZnJlZSBwYXJraW5nLiBDaGVjayBiZWZvcmUgeW91IGNvdW50IGl0LiIsICJaaWxrZXIgY2hhcmdlcyBhYm91dCAkMy9ob3VyIG9uIHdlZWtlbmRzIGZyb20gc3ByaW5nIGJyZWFrIG9uLCBhbmQgQmFydG9uIFNwcmluZ3Mgc3RhcnRzIGNoYXJnaW5nIGVudHJ5IGFnYWluIGluIG1pZC1NYXJjaC4gV2Vla2RheXMgYXJlIGNoZWFwZXIuIl0sICJjb2RlcyI6IHsiaW5zaWRlIjogIkw1QjEiLCAic2FmZSI6ICJUOFA2In0sICJmcmFnIjogeyJpbnNpZGUiOiAxLCAic2FmZSI6IDV9fSwgeyJpZCI6IDQsICJuYW1lIjogIlRoZSBOaWdodCBTaGlmdCIsICJ0YWciOiAiQWZ0ZXIgZGFyayAvIERyaXZpbmciLCAiYnVkZ2V0IjogNDAsICJzcGxpdCI6IHRydWUsICJmbGF2b3IiOiAiVGhlIGd1YXJkcyBjaGFuZ2UgYXQgc3VuZG93bi4gQmxlbmQgaW4gd2l0aCB0aGUgY3Jvd2QgYW5kIGxpc3RlbiBmb3IgdGhlIHNpZ25hbC4iLCAic2hhcmVkIjogW10sICJpbnNpZGUiOiBbIkl0IHN0YXJ0cyBhZnRlciBkYXJrIiwgIlRoZXJlJ3MgbGl2ZSBtdXNpYyBvciBhIGxpdmUgc2hvdyJdLCAic2FmZSI6IFsiJDQwIG9yIGxlc3MgZm9yIHRoZSB0d28gb2YgeW91LCBwYXJraW5nIGluY2x1ZGVkIiwgIkl0J3Mgb24gU291dGggQ29uZ3Jlc3MsIFNvdXRoIExhbWFyLCBFYXN0IEF1c3Rpbiwgb3IgZG93bnRvd24iXSwgImhpbnRzIjogWyJTb21lIGxlZ2VuZGFyeSBBdXN0aW4gbGlzdGVuaW5nIHJvb21zIGhhdmUgbm8tY292ZXIgaGFwcHktaG91ciBzZXRzIG9yICQ1IHRvICQxMCBjb3ZlcnMsIGVzcGVjaWFsbHkgb24gd2Vla25pZ2h0cy4gQ2hlY2sgdGhlIHZlbnVlIGNhbGVuZGFycy4iLCAiRG93bnRvd24gbWV0ZXJzIHJ1biB1bnRpbCBtaWRuaWdodCBXZWRuZXNkYXkgdGhyb3VnaCBTYXR1cmRheS4gQSBzcG90IG9uIFNvdXRoIENvbmdyZXNzIG9yIFNvdXRoIExhbWFyIHNpZGUgc3RyZWV0cyBjYW4gYmUgY2hlYXBlciB0aGFuIGEgZ2FyYWdlLiJdLCAiY29kZXMiOiB7Imluc2lkZSI6ICJOM1M3IiwgInNhZmUiOiAiUTlINCJ9LCAiZnJhZyI6IHsiaW5zaWRlIjogNywgInNhZmUiOiAyfX0sIHsiaWQiOiA1LCAibmFtZSI6ICJUaGUgV29ya3Nob3AiLCAidGFnIjogIkhhbmRzLW9uIiwgImJ1ZGdldCI6IDUwLCAic3BsaXQiOiBmYWxzZSwgImZsYXZvciI6ICJFdmVyeSBjcmV3IG5lZWRzIGEgZm9yZ2VyLiBUaW1lIHRvIG1ha2Ugc29tZXRoaW5nIHdpdGggeW91ciBvd24gaGFuZHMuIiwgInNoYXJlZCI6IFsiSGFuZHMtb246IHlvdSBlYWNoIG1ha2Ugc29tZXRoaW5nIiwgIllvdSBsZWF2ZSB3aXRoIHNvbWV0aGluZyB5b3UgbWFkZSIsICIkNTAgb3IgbGVzcyBmb3IgdGhlIHR3byBvZiB5b3UsIHBhcmtpbmcgaW5jbHVkZWQiLCAiVGhlIG1ha2luZyBwYXJ0IHRha2VzIHVuZGVyIDIgaG91cnMiXSwgImluc2lkZSI6IFtdLCAic2FmZSI6IFtdLCAiaGludHMiOiBbIlBhaW50LXlvdXItb3duLXBvdHRlcnkgc3R1ZGlvcyB1c3VhbGx5IGNoYXJnZSBwZXIgcGllY2UgKG9mdGVuICQxMCB0byAkMzUpIGFuZCBzb21ldGltZXMgYWRkIGEgc21hbGwgc3R1ZGlvIGZlZS4gU21hbGwgcGllY2VzIGtlZXAgdHdvIHBlb3BsZSB1bmRlciAkNTAuIiwgIk1ha2luZyBzb21ldGhpbmcgZG9lc24ndCBoYXZlIHRvIG1lYW4gYSBzdHVkaW8uIEEgcmVjaXBlIG5laXRoZXIgb2YgeW91IGhhcyBjb29rZWQsIHdpdGggaW5ncmVkaWVudHMgZnJvbSBILUUtQiwgY291bnRzIChmaXNoLWZyZWUsIG9mIGNvdXJzZSkuIl0sICJjb2RlcyI6IHsiaW5zaWRlIjogIkYxRzUiLCAic2FmZSI6ICJBN1gyIn0sICJmcmFnIjogeyJpbnNpZGUiOiA0LCAic2FmZSI6IDR9fSwgeyJpZCI6IDYsICJuYW1lIjogIlRoZSBWYXVsdCBEb29yIiwgInRhZyI6ICJUb3RhbGx5IGZyZWUiLCAiYnVkZ2V0IjogMCwgInNwbGl0IjogdHJ1ZSwgImZsYXZvciI6ICJUaGUgbGFzdCBsb2NrIGRvZXNuJ3QgdGFrZSBtb25leS4gSXQgdGFrZXMga25vd2luZyB3aGVyZSB0byBzdGFuZC4iLCAic2hhcmVkIjogW10sICJpbnNpZGUiOiBbIkNvc3RzICQwIHRvdGFsLCBwYXJraW5nIGluY2x1ZGVkIiwgIllvdSBicmluZyBzb21ldGhpbmcgZnJvbSBob21lIChzbmFja3MsIGEgYmxhbmtldCwgYSBwbGF5bGlzdC4uLikiXSwgInNhZmUiOiBbIlRoZXJlJ3MgYSB2aWV3OiBza3lsaW5lLCBoaWxscywgc3Vuc2V0LCBvciBzdGFycyIsICJTb21ld2hlcmUgeW91J2Qgd2FudCB0byBjb21lIGJhY2sgdG8gbW9yZSB0aGFuIG9uY2UiXSwgImhpbnRzIjogWyJTb21lIG9mIEF1c3RpbidzIGJlc3Qgb3Zlcmxvb2tzIGhhdmUgZnJlZSByb2Fkc2lkZSBwYXJraW5nLiBKdXN0IHdhdGNoIHBhcmsgY2xvc2luZyBob3VycyAobWFueSBjaXR5IHBhcmtzIGNsb3NlIGF0IDEwIHAubS4pLiIsICJUaGluayBoaWdoIGdyb3VuZDogbGltZXN0b25lIGJsdWZmcyBvdmVyIExha2UgQXVzdGluLCBhIGJyaWRnZSBvdmVybG9vaywgb3IgYSBoaWxsdG9wIHBhcmsgd2VzdCBvZiBkb3dudG93bi4iXSwgImNvZGVzIjogeyJpbnNpZGUiOiAiVjZaOCIsICJzYWZlIjogIksySjUifSwgImZyYWciOiB7Imluc2lkZSI6IDksICJzYWZlIjogM319XX0="))));
+const ROLES = {
+  inside: {key:"inside", name:"The Inside Man", partner:"the Safecracker", short:"Inside Man"},
+  safe:   {key:"safe",   name:"The Safecracker", partner:"the Inside Man", short:"Safecracker"}
+};
+const params = new URLSearchParams(location.search);
+let roleKey = (params.get("role")||"").toLowerCase();
+if(roleKey==="safecracker") roleKey="safe";
+if(roleKey==="insideman") roleKey="inside";
+const ROLE = ROLES[roleKey] || null;
+const OTHER = ROLE ? (roleKey==="inside" ? "safe" : "inside") : null;
+const STORE = "ssheist_v1_" + roleKey;
+
+let S = load() || {stage:"briefing", lock:0, startedAt:null, pausedAt:null, pausedTotal:0, penalty:0, hintsUsed:{}, entries:{}, opened:[], finishedAt:null, favorite:null};
+function load(){ try{ return JSON.parse(localStorage.getItem(STORE)); }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
+
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => "$" + (Math.round(n*100)/100).toFixed(2).replace(/\.00$/,"");
+
+// ---------- sound ----------
+let AC=null;
+function beep(freq=660, dur=.09, type="square", vol=.05, when=0){
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain();
+    o.type=type; o.frequency.value=freq; g.gain.value=vol;
+    o.connect(g); g.connect(AC.destination);
+    const t=AC.currentTime+when; o.start(t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur); o.stop(t+dur+.02);
+  }catch(e){}
+}
+const sUnlock=()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.16,"triangle",.07,i*.09))};
+const sErr=()=>{beep(180,.25,"sawtooth",.06)};
+const sTick=()=>beep(900,.03,"square",.03);
+
+// ---------- clock ----------
+function elapsed(){
+  if(!S.startedAt) return 0;
+  const end = S.finishedAt || S.pausedAt || Date.now();
+  return (end - S.startedAt - S.pausedTotal)/1000 + S.penalty;
+}
+function remaining(){ return DATA.clockMinutes*60 - elapsed(); }
+function fmt(sec){
+  const neg = sec<0; sec=Math.abs(Math.round(sec));
+  const m=Math.floor(sec/60), s=sec%60;
+  return (neg?"+":"") + m + ":" + String(s).padStart(2,"0");
+}
+function tick(){
+  if(!S.startedAt) return;
+  const r = remaining(), c=$("#clock");
+  c.textContent = r>=0 ? fmt(r) : fmt(r);
+  c.className = "clock" + (r<0 ? " danger" : r<15*60 ? " warn" : "");
+  c.title = r<0 ? "Alarm tripped: you're in overtime" : "Time left on the security clock";
+  $("#paused").style.display = S.pausedAt ? "block" : "none";
+  $("#pauseBtn").textContent = S.pausedAt ? "Resume" : "Pause";
+}
+setInterval(tick, 500);
+$("#pauseBtn").onclick = ()=>{
+  if(!S.startedAt || S.finishedAt) return;
+  if(S.pausedAt){ S.pausedTotal += Date.now()-S.pausedAt; S.pausedAt=null; }
+  else S.pausedAt = Date.now();
+  save(); tick();
+};
+
+function pips(){
+  $("#pips").innerHTML = DATA.locks.map((l,i)=>`<div class="pip ${S.opened.includes(l.id)?"done":""} ${S.stage==="lock"&&S.lock===i?"cur":""}" title="${esc(l.name)}">${S.opened.includes(l.id)?"✓":l.id}</div>`).join("");
+}
+
+// ---------- screens ----------
+function render(){
+  if(!ROLE){ return renderPick(); }
+  $("#hud").style.display = S.startedAt ? "block" : "none";
+  $("#roleName").textContent = ROLE.short;
+  pips(); tick();
+  if(S.stage==="briefing") renderBriefing();
+  else if(S.stage==="lock") renderLock();
+  else if(S.stage==="vault") renderVault();
+  else if(S.stage==="loot") renderLoot();
+  window.scrollTo({top:0});
+}
+
+function renderPick(){
+  app.innerHTML = `
+  <h1 class="center" style="margin-top:40px">The Spring Semester Heist</h1>
+  <p class="center muted">A two-person co-op date-planning heist. Each of you needs your own link.</p>
+  <div class="card center">
+    <p>Which crew member are you?</p>
+    <div class="row" style="justify-content:center">
+      <a class="btn" href="?role=inside">The Inside Man</a>
+      <a class="btn" href="?role=safe">The Safecracker</a>
+    </div>
+    <p class="muted" style="font-size:.85rem;margin-top:14px">Pick one each, and don't peek at your partner's screen.</p>
+  </div>`;
+}
+
+function renderBriefing(){
+  const started = !!S.startedAt;
+  app.innerHTML = `
+  <p class="role" style="margin-top:20px">Crew role: <b>${ROLE.name}</b></p>
+  <h1>The Spring Semester Heist</h1>
+  <div class="card">
+    <h3>The job</h3>
+    <p>Somewhere behind six locks sits <b>The Spring Semester Vault</b>, and inside it are six dates you two are going on this spring in Austin.</p>
+    <p>Every lock has a <b>case file</b> of requirements. Your job: research together and find one <i>real</i> Austin date that meets <b>every</b> requirement. Each date has to come in at <b>$50 or less for both of you, parking included</b> (some locks are stricter).</p>
+  </div>
+  <div class="card">
+    <h3>How to crack a lock</h3>
+    <p>1. Read your case file out loud. On <span class="tag gold">Split clue</span> locks, you each see <b>only half</b> the requirements, so talk.</p>
+    <p>2. Research together until you agree on a date that fits all of it.</p>
+    <p>3. You <b>both</b> log the date (name, cost breakdown, link) and check off the requirements on your own screen.</p>
+    <p>4. Your screen then shows a <b>lock code</b>. Read yours to ${ROLE.partner}, and type in the code they read to you. Both locks open together.</p>
+    <p>5. Each opened lock also gives you a <b>vault fragment</b> (a single digit). Keep it. You'll need it at the end.</p>
+  </div>
+  <div class="card">
+    <h3>The security clock</h3>
+    <p>You share one clock: <b>${DATA.clockMinutes} minutes</b> for all six locks, about 25 minutes each. Start it at the same moment ("3, 2, 1, go"). You can pause it for a snack break, just pause together.</p>
+    <p>Stuck? <b>Bribe the guard</b> for intel. Each bribe costs <b>${DATA.hintPenaltySeconds/60} minutes</b> off your clock.</p>
+    <p>If the clock hits zero, the alarm trips. You can still finish the job, but it won't be a clean getaway. You win or lose <b>together</b>.</p>
+  </div>
+  <div class="card">
+    <h3>House rules</h3>
+    <p>🐟 No fish. Anywhere. Water is fine.</p>
+    <p>🚗 Driving is fine. Count parking in the cost.</p>
+    <p>🙈 No screen sharing and no peeking at each other's case files.</p>
+  </div>
+  <div class="card center">
+    ${started ? `<button class="btn" id="go">Back to the job</button>` :
+    `<p class="big">Ready? Count down together and both press <b>Start</b> on "go."</p>
+     <button class="btn" id="go" style="font-size:1.2rem;padding:14px 28px">Start the clock</button>`}
+  </div>`;
+  $("#go").onclick = ()=>{
+    if(!S.startedAt){ S.startedAt = Date.now(); sUnlock(); }
+    S.stage="lock"; save(); render();
+  };
+}
+
+function lockReqs(l){ return l.split ? l[roleKey] : l.shared; }
+
+function renderLock(){
+  const l = DATA.locks[S.lock];
+  const e = S.entries[l.id] || {name:"",where:"",link:"",activity:"",food:"",parking:"",notes:"",checks:[],submitted:false};
+  const reqs = lockReqs(l);
+  const used = S.hintsUsed[l.id]||0;
+  const budgetTxt = l.budget===0 ? "$0 (totally free)" : "$"+l.budget+" max for two";
+  app.innerHTML = `
+  <div class="row" style="margin-top:14px">
+    <span class="tag">Lock ${l.id} of 6</span>
+    <span class="tag">${esc(l.tag)}</span>
+    ${l.split?'<span class="tag gold">Split clue</span>':''}
+    <span class="tag">${budgetTxt}</span>
+  </div>
+  <h2>${esc(l.name)}</h2>
+  <p class="muted"><i>${esc(l.flavor)}</i></p>
+
+  <div class="file">
+    <div class="stamp">${l.split?"EYES ONLY":"CREW BRIEF"}</div>
+    <div style="font-size:.85rem;padding-right:96px">${l.split ? `Your half of the requirements, ${ROLE.short}:` : `Requirements (you both see these):`}</div>
+    <ul>${reqs.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
+    ${l.split ? `<div class="partner">+ ${l[OTHER].length} more requirements on ${ROLE.partner}'s file: <span class="redacted">████████ ███ ██████</span>. Ask them.</div>`:""}
+  </div>
+
+  <div class="card">
+    <div class="row"><h3 class="grow" style="margin:0">Bribe the guard</h3><span class="muted" style="font-size:.85rem">${used}/${l.hints.length} used · −${DATA.hintPenaltySeconds/60} min each</span></div>
+    <div id="hints">${l.hints.slice(0,used).map(h=>`<div class="hint">🕵️ ${esc(h)}</div>`).join("")}</div>
+    ${used<l.hints.length?`<button class="btn small ghost" id="bribe">Bribe the guard (−${DATA.hintPenaltySeconds/60}:00)</button>`:`<p class="muted" style="font-size:.85rem">The guard's got nothing left to tell you.</p>`}
+  </div>
+
+  <div class="card" id="logCard">
+    <h3 style="margin-top:0">Log the date you agreed on</h3>
+    <label>What's the date?</label>
+    <input type="text" id="f_name" placeholder="e.g. Picnic and sunset at ..." value="${esc(e.name)}">
+    <label>Where (place / neighborhood)</label>
+    <input type="text" id="f_where" placeholder="Name and area" value="${esc(e.where)}">
+    <label>Link (website, menu, or map)</label>
+    <input type="url" id="f_link" placeholder="https://..." value="${esc(e.link)}">
+    <label>Cost for both of you</label>
+    <div class="money">
+      <div><label>Activity / tickets</label><input type="number" min="0" step="0.01" inputmode="decimal" id="f_activity" placeholder="0" value="${esc(e.activity)}"></div>
+      <div><label>Food & drinks</label><input type="number" min="0" step="0.01" inputmode="decimal" id="f_food" placeholder="0" value="${esc(e.food)}"></div>
+      <div><label>Parking</label><input type="number" min="0" step="0.01" inputmode="decimal" id="f_parking" placeholder="0" value="${esc(e.parking)}"></div>
+    </div>
+    <p>Total: <b class="mono" id="total">$0</b> <span class="muted">/ ${budgetTxt}</span> <span id="budgetMsg"></span></p>
+    <label>Notes (best day/time, reservations, what to bring)</label>
+    <textarea id="f_notes" placeholder="Optional">${esc(e.notes)}</textarea>
+    <label style="margin-top:14px">Check off every requirement on <b>your</b> file that this date meets:</label>
+    ${reqs.map((r,i)=>`<label class="check"><input type="checkbox" data-i="${i}" ${e.checks.includes(i)?"checked":""}><span>${esc(r)}</span></label>`).join("")}
+    <label class="check"><input type="checkbox" id="f_agree" ${e.agree?"checked":""}><span>We both agree this is the one.</span></label>
+    <div class="err" id="logErr"></div>
+    <button class="btn" id="submitLog">Get my lock code</button>
+  </div>
+
+  <div class="card" id="codeCard" style="display:none">
+    <h3 style="margin-top:0">Exchange codes</h3>
+    <p>Read this to ${ROLE.partner}:</p>
+    <div class="codebox" id="myCode">${l.codes[roleKey]}</div>
+    <label style="margin-top:16px">Type the code ${ROLE.partner} reads to you:</label>
+    <input type="text" class="codein" id="theirCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="····">
+    <div class="err" id="codeErr"></div>
+    <div class="row"><button class="btn" id="crack">Crack the lock</button><button class="btn small ghost" id="editLog">Edit our date</button></div>
+  </div>`;
+
+  const ids = ["name","where","link","activity","food","parking","notes"];
+  const readForm = ()=>{
+    const o={...e};
+    ids.forEach(k=>o[k]=$("#f_"+k).value.trim());
+    o.checks=[...document.querySelectorAll('#logCard input[data-i]')].filter(x=>x.checked).map(x=>+x.dataset.i);
+    o.agree=$("#f_agree").checked;
+    return o;
+  };
+  const totalOf = o => ["activity","food","parking"].reduce((a,k)=>a+(parseFloat(o[k])||0),0);
+  const upd = ()=>{
+    const o=readForm(); const t=totalOf(o);
+    $("#total").textContent = money(t);
+    const over = t > l.budget + 1e-9;
+    $("#budgetMsg").innerHTML = over ? `<span style="color:var(--red)">over budget</span>` : `<span class="ok">✓ in budget</span>`;
+    S.entries[l.id]=o; save();
+  };
+  app.querySelectorAll("#logCard input, #logCard textarea").forEach(x=>x.addEventListener("input",upd));
+  upd();
+
+  const showCode = ()=>{ $("#logCard").style.display="none"; $("#codeCard").style.display="block"; $("#theirCode").focus(); };
+  if(e.submitted) showCode();
+
+  $("#submitLog").onclick = ()=>{
+    const o=readForm(), t=totalOf(o);
+    let msg="";
+    if(!o.name) msg="Give the date a name first.";
+    else if(t > l.budget + 1e-9) msg=`That's ${money(t)}, over this lock's limit of ${money(l.budget)}. Keep looking or trim the plan.`;
+    else if(o.checks.length < reqs.length) msg="Every requirement on your file has to be checked. Does this date really fit all of them?";
+    else if(!o.agree) msg="Both of you have to agree before the lock will open.";
+    if(msg){ $("#logErr").textContent=msg; sErr(); return; }
+    o.submitted=true; S.entries[l.id]=o; save(); sTick(); showCode();
+  };
+  $("#editLog").onclick = ()=>{ S.entries[l.id].submitted=false; save(); render(); };
+  $("#theirCode").addEventListener("input", ev=>{ ev.target.value=ev.target.value.toUpperCase().replace(/[^A-Z0-9]/g,""); });
+  $("#theirCode").addEventListener("keydown", ev=>{ if(ev.key==="Enter") $("#crack").click(); });
+  $("#crack").onclick = ()=>{
+    const v=$("#theirCode").value.trim().toUpperCase();
+    if(v===l.codes[OTHER]){
+      if(!S.opened.includes(l.id)) S.opened.push(l.id);
+      save(); sUnlock(); showOpened(l);
+    } else { $("#codeErr").textContent = v.length<4 ? "Codes are 4 characters." : "Wrong code. The lock didn't budge. Ask them to read it again, slowly."; sErr(); }
+  };
+  const b=$("#bribe"); if(b) b.onclick=()=>{
+    S.hintsUsed[l.id]=(S.hintsUsed[l.id]||0)+1; S.penalty+=DATA.hintPenaltySeconds; save(); beep(330,.2,"triangle",.06); render();
+    setTimeout(()=>document.querySelector("#hints").scrollIntoView({behavior:"smooth",block:"center"}),50);
+  };
+}
+
+function showOpened(l){
+  const last = S.lock >= DATA.locks.length-1;
+  const ov=document.createElement("div"); ov.className="overlay";
+  ov.innerHTML = `<div class="card center unlock">
+    <div style="font-size:3rem" class="spin">🔓</div>
+    <h2>${esc(l.name)}: open</h2>
+    <p>You found your vault fragment:</p>
+    <div class="fragment big">Lock ${l.id} fragment · <b style="font-size:1.6rem">${l.frag[roleKey]}</b></div>
+    <p class="muted" style="font-size:.88rem;margin-top:10px">It's saved on your screen. Don't tell ${ROLE.partner} yet.</p>
+    <button class="btn" id="next" style="margin-top:10px">${last?"Approach the vault":"On to Lock "+(l.id+1)}</button>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.querySelector("#next").onclick=()=>{
+    ov.remove();
+    if(last){ S.stage="vault"; } else { S.lock++; }
+    save(); render();
+  };
+}
+
+function myFrags(){ return DATA.locks.map(l=>({id:l.id, v:S.opened.includes(l.id)?l.frag[roleKey]:"?"})); }
+function combo(){ return DATA.locks.map(l=>(l.frag.inside+l.frag.safe)%10).join(""); }
+
+function renderVault(){
+  app.innerHTML = `
+  <h2 style="margin-top:20px">The Spring Semester Vault</h2>
+  <p class="muted"><i>Six locks down. One door left. Its combination is split between the two of you.</i></p>
+  <div class="card">
+    <h3 style="margin-top:0">Your fragments</h3>
+    <div class="fraglist">${myFrags().map(f=>`<div><small>Lock ${f.id}</small>${f.v}</div>`).join("")}</div>
+    <p>The combination has six digits, one per lock. To get each digit, <b>add your fragment to ${ROLE.partner}'s fragment for the same lock and keep only the last digit</b>.</p>
+    <p class="muted" style="font-size:.9rem">(Example: 7 + 8 = 15 → 5. Yes, it's mod 10.)</p>
+    <div class="dial" id="dial">${[0,1,2,3,4,5].map(i=>`<input type="text" inputmode="numeric" maxlength="1" data-i="${i}">`).join("")}</div>
+    <div class="err center" id="vErr"></div>
+    <div class="center"><button class="btn" id="open">Open the vault</button></div>
+  </div>`;
+  const ins=[...document.querySelectorAll("#dial input")];
+  ins.forEach((x,i)=>{
+    x.addEventListener("input",()=>{ x.value=x.value.replace(/\D/g,""); if(x.value&&ins[i+1]) ins[i+1].focus(); sTick(); });
+    x.addEventListener("keydown",ev=>{ if(ev.key==="Backspace"&&!x.value&&ins[i-1]) ins[i-1].focus(); if(ev.key==="Enter") $("#open").click(); });
+  });
+  ins[0].focus();
+  $("#open").onclick=()=>{
+    const v=ins.map(x=>x.value).join("");
+    if(v===combo()){
+      S.finishedAt = S.finishedAt || Date.now(); if(S.pausedAt){S.pausedTotal+=Date.now()-S.pausedAt;S.pausedAt=null;}
+      S.stage="loot"; save(); sUnlock(); setTimeout(sUnlock,450); render();
+    } else { $("#vErr").textContent="The tumblers grind and stop. Double-check your math together."; sErr(); }
+  };
+}
+
+function lootText(){
+  const lines=["THE SPRING SEMESTER VAULT: our 6 dates",""];
+  DATA.locks.forEach(l=>{
+    const e=S.entries[l.id]; if(!e) return;
+    const t=["activity","food","parking"].reduce((a,k)=>a+(parseFloat(e[k])||0),0);
+    lines.push(`${l.id}. ${e.name}  [${l.name} · ${l.tag}]`);
+    if(e.where) lines.push(`   Where: ${e.where}`);
+    lines.push(`   Cost for two: ${money(t)} (activity ${money(+e.activity||0)}, food ${money(+e.food||0)}, parking ${money(+e.parking||0)})`);
+    if(e.link) lines.push(`   Link: ${e.link}`);
+    if(e.notes) lines.push(`   Notes: ${e.notes}`);
+    lines.push("");
+  });
+  if(S.favorite) lines.push(`First date back: #${S.favorite}`);
+  return lines.join("\n");
+}
+
+function renderLoot(){
+  const r = remaining();
+  const clean = r>=0;
+  const totalAll = DATA.locks.reduce((a,l)=>{const e=S.entries[l.id]||{};return a+["activity","food","parking"].reduce((b,k)=>b+(parseFloat(e[k])||0),0)},0);
+  app.innerHTML = `
+  <div class="card center unlock" style="margin-top:20px">
+    <div style="font-size:3rem">${clean?"💰":"🚨"}</div>
+    <h1>${clean?"Clean getaway!":"Alarm tripped, but you got out!"}</h1>
+    <p class="big">${clean?`You cracked the vault with <b>${fmt(r)}</b> left on the clock.`:`You finished <b>${fmt(-r)}</b> into overtime. The vault's still yours.`}</p>
+    <p class="muted">Bribes paid: ${Object.values(S.hintsUsed).reduce((a,b)=>a+b,0)} · Whole semester of dates: ${money(totalAll)}</p>
+  </div>
+  <h2>The loot</h2>
+  ${DATA.locks.map(l=>{const e=S.entries[l.id]||{};const t=["activity","food","parking"].reduce((a,k)=>a+(parseFloat(e[k])||0),0);
+    return `<div class="loot"><div class="top"><b>${l.id}. ${esc(e.name||"(not logged)")}</b><span class="cost">${money(t)}</span></div>
+    <div class="muted" style="font-size:.85rem">${esc(l.name)} · ${esc(l.tag)}${e.where?" · "+esc(e.where):""}</div>
+    ${e.link?`<div style="font-size:.9rem"><a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.link)}</a></div>`:""}
+    ${e.notes?`<div style="font-size:.9rem">${esc(e.notes)}</div>`:""}</div>`}).join("")}
+  <div class="card">
+    <h3 style="margin-top:0">The final split</h3>
+    <p>Each of you secretly picks the date you want to go on <b>first</b> this semester. On three, say your number out loud. If you match, that's a <b>perfect heist</b>.</p>
+    <div class="row">${DATA.locks.map(l=>`<button class="btn small ${S.favorite==l.id?"":"ghost"}" data-fav="${l.id}">#${l.id}</button>`).join("")}</div>
+    <p id="favMsg" class="muted" style="margin-top:8px">${S.favorite?`Your pick: #${S.favorite}`:""}</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Take the loot with you</h3>
+    <p class="muted">This list is saved in this browser. Copy or download it so you keep it.</p>
+    <div class="row"><button class="btn" id="copy">Copy the list</button><button class="btn ghost" id="dl">Download .txt</button></div>
+    <p id="copyMsg" class="ok" style="min-height:1.2em"></p>
+    <hr>
+    <button class="btn small red" id="reset">Reset game on this device</button>
+  </div>`;
+  document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{S.favorite=+b.dataset.fav;save();sTick();render();});
+  $("#copy").onclick=async()=>{
+    try{ await navigator.clipboard.writeText(lootText()); $("#copyMsg").textContent="Copied. Paste it anywhere."; }
+    catch(e){ const ta=document.createElement("textarea"); ta.value=lootText(); document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); $("#copyMsg").textContent="Copied."; }
+  };
+  $("#dl").onclick=()=>{
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([lootText()],{type:"text/plain"}));
+    a.download="spring-semester-dates.txt"; a.click();
+  };
+  $("#reset").onclick=()=>{ if(confirm("Erase all progress on this device and start over?")){ localStorage.removeItem(STORE); location.reload(); } };
+}
+
+render();
+</script>
+</body>
+</html>
